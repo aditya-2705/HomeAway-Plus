@@ -1,0 +1,240 @@
+<% layout("/layouts/boilerplate") %>
+
+    <style>
+        #filters {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .filter {
+            text-align: center;
+            opacity: 0.7;
+            cursor: pointer;
+            margin-top: 1.5rem;
+        }
+
+        .filter:hover {
+            opacity: 1;
+        }
+
+        .filter i {
+            font-size: 1.2rem;
+        }
+
+        .filter p {
+            font-size: 0.8rem;
+            margin: 0;
+        }
+
+        .tax-toggle {
+            margin-left: auto;
+            border: 1px solid #ddd;
+            border-radius: 30px;
+            padding: 10px 18px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+        }
+
+        /* Sidebar filters */
+
+        .offcanvas .filter {
+            padding: 10px 0;
+            font-size: 1rem;
+        }
+
+        .offcanvas .filter i {
+            margin-right: 10px;
+        }
+
+        /* Card image */
+
+        .listing-card img {
+            object-fit: cover;
+        }
+
+        /* Mobile adjustments */
+
+        @media(max-width:576px) {
+
+            .filter p {
+                font-size: 0.7rem;
+            }
+
+        }
+    </style>
+
+
+    <!-- HAMBURGER BUTTON (VISIBLE ONLY ON MOBILE) -->
+
+    <button class="btn d-md-none mb-3" type="button" data-bs-toggle="offcanvas" data-bs-target="#filterSidebar">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+
+
+    <!-- SIDEBAR FILTERS -->
+
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="filterSidebar">
+
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title">Filters</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        </div>
+
+        <div class="offcanvas-body">
+
+            <div class="filter"><i class="fa-solid fa-fire"></i> Trending</div>
+            <div class="filter"><i class="fa-solid fa-bed"></i> Rooms</div>
+            <div class="filter"><i class="fa-solid fa-mountain-city"></i> Iconic Cities</div>
+            <div class="filter"><i class="fa-solid fa-mountain"></i> Mountains</div>
+            <div class="filter"><i class="fa-brands fa-fort-awesome"></i> Castles</div>
+            <div class="filter"><i class="fa-solid fa-person-swimming"></i> Amazing Pools</div>
+            <div class="filter"><i class="fa-solid fa-tent"></i> Camping</div>
+            <div class="filter"><i class="fa-solid fa-cow"></i> Farms</div>
+            <div class="filter"><i class="fa-solid fa-snowflake"></i> Arctic</div>
+
+        </div>
+    </div>
+
+
+    <!-- DESKTOP FILTER BAR -->
+
+    <div id="filters" class="d-none d-md-flex">
+
+        <div class="filter">
+            <i class="fa-solid fa-fire"></i>
+            <p>Trending</p>
+        </div>
+
+        <div class="filter">
+            <i class="fa-solid fa-bed"></i>
+            <p>Rooms</p>
+        </div>
+
+        <div class="filter">
+            <i class="fa-solid fa-mountain-city"></i>
+            <p>Iconic Cities</p>
+        </div>
+
+        <div class="filter">
+            <i class="fa-solid fa-mountain"></i>
+            <p>Mountains</p>
+        </div>
+
+        <div class="filter">
+            <i class="fa-brands fa-fort-awesome"></i>
+            <p>Castles</p>
+        </div>
+
+        <div class="filter">
+            <i class="fa-solid fa-person-swimming"></i>
+            <p>Amazing Pools</p>
+        </div>
+
+        <div class="filter">
+            <i class="fa-solid fa-tent"></i>
+            <p>Camping</p>
+        </div>
+
+        <div class="filter">
+            <i class="fa-solid fa-cow"></i>
+            <p>Farms</p>
+        </div>
+
+        <div class="filter">
+            <i class="fa-solid fa-snowflake"></i>
+            <p>Arctic</p>
+        </div>
+
+
+        <!-- TAX TOGGLE -->
+
+        <div class="tax-toggle">
+
+            <div class="form-check form-switch">
+
+                <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefault">
+
+                <label class="form-check-label" for="flexSwitchCheckDefault">
+                    Include Taxes
+                </label>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- LISTINGS -->
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-md-2 row-cols-lg-3 g-4 mt-3">
+
+        <% for(let listing of allListings){ %>
+
+            <a href="/listings/<%= listing.id %>" class="text-decoration-none text-dark">
+
+                <div class="card listing-card">
+
+                    <img src="<%= listing.image?.url %>" class="card-img-top" style="height:20rem;">
+
+                    <div class="card-body">
+
+                        <p class="card-text">
+
+                            <b>
+                                <%= listing.title %>
+                            </b><br>
+
+                            <span class="price" data-price="<%= listing.price %>">
+                                ₹<%= listing.price?.toLocaleString("en-IN") %>
+                            </span>
+
+                            / night
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </a>
+
+            <% } %>
+
+    </div>
+
+
+
+    <script>
+
+        let taxSwitch = document.getElementById("flexSwitchCheckDefault");
+
+        taxSwitch.addEventListener("change", () => {
+
+            let prices = document.querySelectorAll(".price");
+
+            prices.forEach(price => {
+
+                let basePrice = Number(price.dataset.price);
+
+                if (taxSwitch.checked) {
+
+                    let priceWithTax = basePrice + basePrice * 0.18;
+
+                    price.innerText = "₹" + priceWithTax.toLocaleString("en-IN");
+
+                } else {
+
+                    price.innerText = "₹" + basePrice.toLocaleString("en-IN");
+
+                }
+
+            });
+
+        });
+
+    </script>
